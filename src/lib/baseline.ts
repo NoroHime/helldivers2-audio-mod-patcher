@@ -1,10 +1,13 @@
 // Baseline bank fetch + integrity check. The bank is the current build's original
 // Wwise sound bank; we never modify it, we only use its structure and untouched media.
+//
+// 换版本时：node scripts/update-baseline.mjs --build <buildid> --bnk <导出的 .bnk>
+// 该脚本会重写 public/baseline/bank-<build>.bin 并把下面四个值打印出来。
 export const BASELINE = {
-  build: '26088801',
-  bytes: 4495534,
-  sha256: 'df6babb4f64fce9fbaff04b2764db460a2c77b53e4b23e1cc9f7bdcbddbc8986',
-  url: new URL('baseline/bank-26088801.bin', document.baseURI).href,
+  build: '27243501',
+  bytes: 4424354,
+  sha256: '1a845536912661a7c913586b0fb3673cdd6c347eab7376ac53be28ab9fe5d329',
+  url: new URL('baseline/bank-27243501.bin', document.baseURI).href,
 };
 
 export interface FetchProgress { loaded: number; total: number }

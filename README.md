@@ -37,11 +37,31 @@ The UI ships in **Chinese and English** and picks the language **automatically**
 
 | # | 途径 | 说明 |
 |---:|---|---|
-| 1 | **页面上的「自动下载基线 bank」按钮** | 从本仓库 Release 拉 `bank-26088801.bin`，带 SHA-256 校验，存到本机 IndexedDB（只下一次） |
+| 1 | **页面上的「自动下载基线 bank」按钮** | 部署后的 `baseline/bank-<build>.bin`（源码在 `public/baseline/`），带 SHA-256 校验，存到本机 IndexedDB（只下一次） |
 | 2 | **拖入任意一个已适配当前 build 的音频 mod**（zip 或 `.patch_0`） | 音频 mod 的 patch 里**本来就装着完整 bank**，本工具会自动从中提取。⚠️ 代价：那个 mod 的音频也会成为基线，结果里会带着它 |
 | 3 | **用工具从游戏目录导出** | 用 [hd2-audio-modder](https://github.com/RaidingForPants/hd2-audio-modder) 打开 `<Steam>\steamapps\common\Helldivers 2\data`，找到音效 bank 导出 |
 
 拿到后拖进第二个框即可，**只需一次**（之后浏览器会自动记住）。
+
+## 换版本怎么办（每个游戏 patch 都要做一次）
+
+游戏每次更新都可能重排 HIRC 里的事件 id —— **旧基线修出来的 mod 在游戏里表现就是「装了没反应」**。所以基线不是一次性的，每个 patch 都要重做：
+
+1. **读当前 buildid**：`steamapps/appmanifest_553850.acf` 里的 `"buildid"`
+2. **导出当前 build 的原版 bank**（默认是 `content/audio/wep_railgun.bnk`）：
+   用 filediver `--types wwise_bank --audio-format wwise`，或 hd2-audio-modder
+3. **一键重建基线**：
+
+   ```bash
+   node scripts/update-baseline.mjs --build <buildid> --bnk <导出的 wep_railgun.bnk>
+   # 也可以让它自己调 filediver：
+   node scripts/update-baseline.mjs --build <buildid> --filediver <filediver.exe>
+   ```
+
+   脚本会自动：套 16 字节资源头（前 12 字节是资源身份、跨版本不变；+4 是 payloadLen 重算）→ 写 `public/baseline/bank-<build>.bin` → 删掉旧基线 → 改写 `src/lib/baseline.ts` 的四个常量。
+4. **验证**：`npm run selftest:baseline`（校验声明的 build/bytes/sha256/chunk 与文件一致）
+
+> 内置基线只是 `wep_railgun` 那一份，工具本身不绑定武器：修别的武器的 mod 时，把**那个武器**的原版 bank 拖进第二个框就行。
 
 ## 它做了什么 / 不做什么
 

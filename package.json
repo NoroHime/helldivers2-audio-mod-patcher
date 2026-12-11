@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "selftest": "node scripts/selftest.mjs"
+    "selftest": "node scripts/selftest.mjs",
+    "selftest:baseline": "node scripts/selftest-baseline.mjs",
+    "update-baseline": "node scripts/update-baseline.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
